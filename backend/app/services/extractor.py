@@ -163,22 +163,64 @@ def extract_experience(lines):
 def extract_certificates(lines):
     certificates = []
 
-    for line in lines:
-        lower_line = line.lower()
+    certificate_started = False
 
-        if any(keyword in lower_line for keyword in CERTIFICATE_KEYWORDS):
+    stop_sections = [
+        "education",
+        "experience",
+        "work experience",
+        "skills",
+        "languages",
+        "projects"
+    ]
+
+    for line in lines:
+        lower_line = line.lower().strip().strip(":")
+
+        if lower_line in [
+            "certificates",
+            "certifications",
+            "licenses",
+            "licenses & certifications"
+        ]:
+            certificate_started = True
+            continue
+
+        if certificate_started:
+            if lower_line in stop_sections:
+                break
+
             certificates.append(line)
+
+    # Heading yoxdursa keyword ilə də yoxla
+    if not certificates:
+        for line in lines:
+            lower_line = line.lower()
+
+            if any(keyword in lower_line for keyword in CERTIFICATE_KEYWORDS):
+                certificates.append(line)
 
     return certificates
 
 
 def extract_projects(lines):
     projects = []
-
     project_started = False
 
+    stop_sections = [
+        "education",
+        "experience",
+        "work experience",
+        "skills",
+        "technical skills",
+        "languages",
+        "language skills",
+        "certificates",
+        "certifications"
+    ]
+
     for line in lines:
-        lower_line = line.lower().strip()
+        lower_line = line.lower().strip().strip(":")
 
         if lower_line in [
             "projects",
@@ -190,13 +232,7 @@ def extract_projects(lines):
             continue
 
         if project_started:
-            if lower_line in [
-                "education",
-                "experience",
-                "skills",
-                "languages",
-                "certificates"
-            ]:
+            if lower_line in stop_sections:
                 break
 
             projects.append(line)
@@ -215,6 +251,9 @@ def extract_resume(text: str):
     ]
 
     return {
+        "name": extract_name(lines),
+        "email": extract_email(text),
+        "phone": extract_phone(text),
         "skills": extract_skills(text),
         "education": extract_education(lines),
         "experience": extract_experience(lines),
@@ -222,3 +261,34 @@ def extract_resume(text: str):
         "languages": extract_languages(text),
         "certificates": extract_certificates(lines)
     }
+
+
+def extract_name(lines):
+    for i, line in enumerate(lines):
+        if line.lower() == "name" and i + 1 < len(lines):
+            return lines[i + 1].strip()
+
+    return None
+
+def extract_email(text: str):
+    match = re.search(
+        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+        text
+    )
+
+    if match:
+        return match.group(0)
+
+    return None
+
+def extract_phone(text: str):
+    match = re.search(
+        r"\+?\d[\d\s()-]{7,}\d",
+        text
+    )
+
+    if match:
+        return match.group(0).strip()
+
+    return None
+

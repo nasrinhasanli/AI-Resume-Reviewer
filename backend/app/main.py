@@ -4,6 +4,7 @@ from app.database import engine, Base
 from app.models.job import Job
 from app.routers.job import router as job_router
 from app.routers.cv import router as cv_router
+from app.models.resume import Resume
 
 Base.metadata.create_all(bind=engine)
 
