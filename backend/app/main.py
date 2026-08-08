@@ -2,12 +2,17 @@ from fastapi import FastAPI
 
 from app.database import engine, Base
 from app.models.job import Job
+from app.routers.job import router as job_router
+from app.routers.cv import router as cv_router
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="AI Resume Reviewer")
 
-@app.get("/")
+app.include_router(job_router)
+app.include_router(cv_router)
 
+
+@app.get("/")
 def home():
-    return {"message":"API is running"}
+    return {"message": "API is running"}
