@@ -4,16 +4,18 @@ import fitz
 import pytesseract
 
 from docx import Document
-from PIL import Image
+from PIL import Image, ImageOps
 
 
-# Windows-da Tesseract proqramının yolu
 pytesseract.pytesseract.tesseract_cmd = (
     r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 )
 
 
 def parse_file(file_path: str):
+    """
+    Detect file type and call the appropriate parser.
+    """
 
     extension = os.path.splitext(file_path)[1].lower()
 
@@ -26,14 +28,17 @@ def parse_file(file_path: str):
     elif extension == ".txt":
         return parse_txt(file_path)
 
-    elif extension in {".png", ".jpg", ".jpeg"}:
+    elif extension in [".png", ".jpg", ".jpeg"]:
         return parse_image(file_path)
 
     else:
-        raise ValueError("Unsupported file format")
+        raise ValueError(f"Unsupported file format: {extension}")
 
 
 def parse_pdf(file_path: str):
+    """
+    Extract text from PDF.
+    """
 
     document = fitz.open(file_path)
 
@@ -48,12 +53,16 @@ def parse_pdf(file_path: str):
 
 
 def parse_docx(file_path: str):
+    """
+    Extract text from DOCX.
+    """
 
     document = Document(file_path)
 
     paragraphs = []
 
     for paragraph in document.paragraphs:
+
         if paragraph.text.strip():
             paragraphs.append(paragraph.text.strip())
 
@@ -61,20 +70,29 @@ def parse_docx(file_path: str):
 
 
 def parse_txt(file_path: str):
+    """
+    Read TXT file.
+    """
 
     with open(
         file_path,
         "r",
         encoding="utf-8"
     ) as file:
+
         text = file.read()
 
     return text.strip()
 
 
 def parse_image(file_path: str):
+    """
+    OCR for JPG / PNG images.
+    """
 
     image = Image.open(file_path)
+
+    image = ImageOps.grayscale(image)
 
     text = pytesseract.image_to_string(
         image,
